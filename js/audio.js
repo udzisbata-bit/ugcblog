@@ -11,10 +11,16 @@ Game.audio = (() => {
   };
   let ctx = null;
   let enabled = true;
+  let held = false;   // идёт реклама
+  // Пункты 1.3 и 4.7 Яндекса: тишина при потере фокуса и во время рекламы
+  const silence = () => { if (ctx) ctx.suspend(); };
+  const hold = on => { held = on; if (on) silence(); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) silence(); });
+  window.addEventListener('blur', silence);
   try { enabled = localStorage.getItem(config.soundKey) !== 'off'; } catch (e) {}
 
   function play(name) {
-    if (!enabled) return;
+    if (!enabled || held || document.hidden) return;
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return;
     ctx = ctx || new Ctx();
@@ -39,5 +45,5 @@ Game.audio = (() => {
     return enabled;
   }
 
-  return { play, toggle, isEnabled: () => enabled };
+  return { play, hold, toggle, isEnabled: () => enabled };
 })();

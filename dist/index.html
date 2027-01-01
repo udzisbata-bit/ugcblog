@@ -1092,10 +1092,16 @@ Game.audio = (() => {
   };
   let ctx = null;
   let enabled = true;
+  let held = false;   // идёт реклама
+  // Пункты 1.3 и 4.7 Яндекса: тишина при потере фокуса и во время рекламы
+  const silence = () => { if (ctx) ctx.suspend(); };
+  const hold = on => { held = on; if (on) silence(); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) silence(); });
+  window.addEventListener('blur', silence);
   try { enabled = localStorage.getItem(config.soundKey) !== 'off'; } catch (e) {}
 
   function play(name) {
-    if (!enabled) return;
+    if (!enabled || held || document.hidden) return;
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return;
     ctx = ctx || new Ctx();
@@ -1120,7 +1126,7 @@ Game.audio = (() => {
     return enabled;
   }
 
-  return { play, toggle, isEnabled: () => enabled };
+  return { play, hold, toggle, isEnabled: () => enabled };
 })();
 </script>
   <script>
@@ -1751,7 +1757,7 @@ Game.ui = (() => {
     setText($('ad-btn'), adLeft > 0
       ? `⚡ Буст активен: ${Math.ceil(adLeft)} сек`
       : wait > 0 ? `⏳ Буст через ${Math.floor(wait / 60)}:${String(wait % 60).padStart(2, '0')}`
-      : `⚡ Буст ×${config.adBoost.mult} на ${config.adBoost.seconds} сек 📺`);
+      : `📺 Реклама: буст ×${config.adBoost.mult} на ${config.adBoost.seconds} сек`);
 
     cards.forEach(({ u, unit, name, button, owned }) => {
       const price = economy.cost(u);
@@ -2108,6 +2114,8 @@ Game.ads = (() => {
   let vk = null;
   let ysdk = null;
   let busy = false;
+  // пока идёт реклама, игра и звук стоят
+  const setBusy = on => { busy = on; Game.audio.hold(on); };
 
   function load(src, done) {
     const script = document.createElement('script');
@@ -2124,6 +2132,8 @@ Game.ads = (() => {
   } else if (/yandex/.test(location.hostname)) {
     load('/sdk.js', () => window.YaGames.init().then(sdk => {
       ysdk = sdk;
+      // Автоопределение языка (п. 2.14). Тексты пока только русские
+      Game.lang = sdk.environment?.i18n?.lang;
       // Сообщаем Яндексу, что игра загрузилась (требование модерации)
       const ready = () => sdk.features.LoadingAPI?.ready();
       if (document.readyState === 'complete') ready();
@@ -2132,13 +2142,13 @@ Game.ads = (() => {
   }
 
   let onMiss;
-  const fail = () => { busy = false; Game.ui.toast('Реклама сейчас недоступна'); if (onMiss) onMiss(); };
+  const fail = () => { setBusy(false); Game.ui.toast('Реклама сейчас недоступна'); if (onMiss) onMiss(); };
 
   function showRewarded(onReward, onFail) {
     if (busy) return;
-    busy = true;
+    setBusy(true);
     onMiss = onFail;
-    const done = () => { busy = false; onReward(); };
+    const done = () => { setBusy(false); onReward(); };
 
     if (isVK) {
       if (!vk) return fail();
@@ -2149,7 +2159,7 @@ Game.ads = (() => {
       let rewarded = false;
       ysdk.adv.showRewardedVideo({ callbacks: {
         onRewarded: () => { rewarded = true; },
-        onClose: () => { busy = false; if (rewarded) onReward(); else if (onMiss) onMiss(); },
+        onClose: () => { setBusy(false); if (rewarded) onReward(); else if (onMiss) onMiss(); },
         onError: fail
       } });
     } else if (/yandex/.test(location.hostname)) {
@@ -2160,7 +2170,7 @@ Game.ads = (() => {
     }
   }
 
-  return { showRewarded };
+  return { showRewarded, isBusy: () => busy };
 })();
 </script>
   <script>
@@ -2362,7 +2372,7 @@ Game.offline = (() => {
     const now = performance.now();
     const dt = Math.min((now - last) / 1000, 1);   // без офлайн-дохода
     last = now;
-    if (document.hidden || away) return;
+    if (document.hidden || away || ads.isBusy()) return;
     state.data.lastSeen = Date.now();
     economy.tick(dt);
     if (contracts.check().length) {

@@ -321,7 +321,7 @@ Game.ui = (() => {
     setText($('ad-btn'), adLeft > 0
       ? `⚡ Буст активен: ${Math.ceil(adLeft)} сек`
       : wait > 0 ? `⏳ Буст через ${Math.floor(wait / 60)}:${String(wait % 60).padStart(2, '0')}`
-      : `⚡ Буст ×${config.adBoost.mult} на ${config.adBoost.seconds} сек 📺`);
+      : `📺 Реклама: буст ×${config.adBoost.mult} на ${config.adBoost.seconds} сек`);
 
     cards.forEach(({ u, unit, name, button, owned }) => {
       const price = economy.cost(u);

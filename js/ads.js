@@ -6,6 +6,8 @@ Game.ads = (() => {
   let vk = null;
   let ysdk = null;
   let busy = false;
+  // пока идёт реклама, игра и звук стоят
+  const setBusy = on => { busy = on; Game.audio.hold(on); };
 
   function load(src, done) {
     const script = document.createElement('script');
@@ -22,6 +24,8 @@ Game.ads = (() => {
   } else if (/yandex/.test(location.hostname)) {
     load('/sdk.js', () => window.YaGames.init().then(sdk => {
       ysdk = sdk;
+      // Автоопределение языка (п. 2.14). Тексты пока только русские
+      Game.lang = sdk.environment?.i18n?.lang;
       // Сообщаем Яндексу, что игра загрузилась (требование модерации)
       const ready = () => sdk.features.LoadingAPI?.ready();
       if (document.readyState === 'complete') ready();
@@ -30,13 +34,13 @@ Game.ads = (() => {
   }
 
   let onMiss;
-  const fail = () => { busy = false; Game.ui.toast('Реклама сейчас недоступна'); if (onMiss) onMiss(); };
+  const fail = () => { setBusy(false); Game.ui.toast('Реклама сейчас недоступна'); if (onMiss) onMiss(); };
 
   function showRewarded(onReward, onFail) {
     if (busy) return;
-    busy = true;
+    setBusy(true);
     onMiss = onFail;
-    const done = () => { busy = false; onReward(); };
+    const done = () => { setBusy(false); onReward(); };
 
     if (isVK) {
       if (!vk) return fail();
@@ -47,7 +51,7 @@ Game.ads = (() => {
       let rewarded = false;
       ysdk.adv.showRewardedVideo({ callbacks: {
         onRewarded: () => { rewarded = true; },
-        onClose: () => { busy = false; if (rewarded) onReward(); else if (onMiss) onMiss(); },
+        onClose: () => { setBusy(false); if (rewarded) onReward(); else if (onMiss) onMiss(); },
         onError: fail
       } });
     } else if (/yandex/.test(location.hostname)) {
@@ -58,5 +62,5 @@ Game.ads = (() => {
     }
   }
 
-  return { showRewarded };
+  return { showRewarded, isBusy: () => busy };
 })();

@@ -152,7 +152,7 @@
     const now = performance.now();
     const dt = Math.min((now - last) / 1000, 1);   // без офлайн-дохода
     last = now;
-    if (document.hidden || away) return;
+    if (document.hidden || away || ads.isBusy()) return;
     state.data.lastSeen = Date.now();
     economy.tick(dt);
     if (contracts.check().length) {
