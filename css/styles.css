@@ -1,0 +1,186 @@
+:root {
+  --bg: #14161a; --panel: #1c1f25; --line: #2c3039; --text: #f1f3f5; --muted: #9aa0ab;
+  --money: #22c55e; --trust: #2dd4bf; --accent: #ff8a1f; --danger: #ef4444; --amber: #f59e0b; --hype: #facc15;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body {
+  height: 100%; overflow: hidden; overscroll-behavior: none;
+  background: #0d0e11; color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action: manipulation; }
+button:disabled { cursor: default; }
+
+#app {
+  position: relative; display: flex; flex-direction: column; overflow: hidden;
+  width: 100%; max-width: calc(100vh * 9 / 16); min-width: min(100%, 340px);
+  height: 100vh; height: 100dvh; margin: 0 auto; background: var(--bg);
+}
+
+.row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+/* ---------- 1. Приборная панель (15%) ---------- */
+#stats { flex: 0 0 auto; min-height: 15%; display: flex; padding: calc(6px + env(safe-area-inset-top)) 8px 0; }
+.panel { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 8px 14px; }
+#money { font-size: 30px; font-weight: 900; color: var(--money); line-height: 1.1; font-variant-numeric: tabular-nums; }
+#income { font-size: 12px; color: var(--muted); }
+.tools { display: flex; align-items: center; gap: 6px; }
+#hype { color: var(--hype); font-size: 17px; margin-right: 4px; white-space: nowrap; }
+.icon-btn { background: var(--line); border-radius: 9px; width: 30px; height: 30px; font-size: 14px; }
+#trust { font-size: 11px; color: var(--muted); --level: var(--amber); }
+#trust.good { --level: var(--trust); }
+#trust.bad { --level: var(--danger); }
+#multiplier { color: var(--level); }
+.bar { height: 7px; background: var(--line); border-radius: 7px; overflow: hidden; margin-top: 3px; }
+#trust-fill { height: 100%; background: var(--level); transition: width .35s, background .35s; }
+#trust.bad .bar, #trust.bad #multiplier { animation: pulse .9s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .35; } }
+
+/* ---------- 2. Сцена (40%) ---------- */
+#scene { position: relative; flex: 0 0 40%; min-height: 0; overflow: hidden; margin-top: 6px; }
+#room { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 75%; pointer-events: none; }
+#title-badge, #boosts { position: absolute; top: 6px; z-index: 2; font-size: 11px; font-weight: 800; border-radius: 20px; padding: 3px 9px; }
+#title-badge { left: 8px; background: #000a; }
+#boosts { right: 8px; background: var(--accent); color: #2b1600; }
+#tap-btn { position: absolute; left: 50%; bottom: 22px; height: calc(100% - 46px); translate: -50% 0; background: none; padding: 0; transform-origin: 50% 100%; }
+#hero { position: relative; display: block; height: 100%; width: auto; filter: drop-shadow(0 4px 6px #000a); animation: breathe 2.6s ease-in-out infinite; transform-origin: 50% 100%; pointer-events: none; }
+@keyframes breathe { 50% { transform: scaleY(1.018); } }
+#tap-btn.pop { animation: pop .2s ease-out; }
+@keyframes pop {
+  35% { transform: scale(1.07, .93) rotate(var(--tilt, 4deg)); }
+  70% { transform: scale(.97, 1.03) rotate(calc(var(--tilt, 4deg) * -.3)); }
+}
+#podium { position: absolute; left: 50%; bottom: -2%; width: 130%; height: 13%; translate: -50% 0; border-radius: 50%; background: radial-gradient(closest-side, #0009, transparent); }
+#tap-btn[data-skin="gold"] #podium { background: radial-gradient(ellipse at 50% 30%, #fde68a, #b45309 80%); box-shadow: 0 5px 0 #78350f; }
+#tap-btn[data-skin="neon"] #podium { background: #14101f; border: 3px solid #e879f9; box-shadow: 0 0 18px #e879f9, inset 0 0 14px #22d3ee; }
+#tap-btn[data-skin="shaurma"] #podium { background: repeating-linear-gradient(60deg, #d9a35f 0 10px, #b9793a 10px 16px); box-shadow: 0 5px 0 #7c4a1e; }
+#cat-btn { position: absolute; right: 6%; bottom: 16px; height: 25%; background: none; padding: 0; }
+#cat { display: block; height: 100%; width: auto; filter: drop-shadow(0 3px 4px #000a); }
+#ad-btn { position: absolute; left: 8px; bottom: 6px; z-index: 2; background: #14161ae6; border: 2px solid var(--accent); border-radius: 30px; padding: 5px 12px; font-size: 11px; font-weight: 800; }
+#ad-btn:disabled { opacity: .75; }
+
+/* ---------- 3. Контент (35%) ---------- */
+#content { flex: 1; min-height: 0; background: var(--panel); border-top: 1px solid var(--line); border-radius: 18px 18px 0 0; overflow: hidden; }
+.view { height: 100%; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; padding: 8px 10px; }
+.group-title { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--muted); padding: 2px 2px 6px; }
+.upgrade, .contract { display: flex; align-items: center; gap: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 8px; margin-bottom: 6px; }
+.info { flex: 1; min-width: 0; }
+.name { font-size: 13px; font-weight: 700; }
+.desc { font-size: 11px; color: var(--muted); }
+.upgrade .icon { width: 46px; height: 46px; object-fit: contain; padding: 3px; flex-shrink: 0; display: grid; place-items: center; font-size: 24px; background: var(--line); border-radius: 12px; }
+.price, .claim { min-width: 76px; min-height: 38px; padding: 4px 8px; border-radius: 11px; font-size: 13px; font-weight: 800; white-space: nowrap; }
+.price { background: var(--money); color: #04240f; }
+.claim { background: #3b3209; color: var(--hype); box-shadow: inset 0 0 0 2px var(--hype); }
+.price:disabled, .claim:disabled { background: var(--line); color: var(--muted); }
+.price:not(:disabled):active, .claim:not(:disabled):active { transform: scale(.95); }
+.contract { padding: 10px; }
+.contract .icon { font-size: 26px; }
+.fill { height: 100%; background: var(--hype); transition: width .2s; }
+#artifact-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.artifact { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; background: #0e1013; border: 2px solid var(--line); border-radius: 14px; padding: 8px; }
+.artifact .art { height: 52px; max-width: 100%; object-fit: contain; font-size: 34px; filter: brightness(0) invert(.25); }
+.artifact .lock { position: absolute; top: 6px; right: 8px; font-size: 14px; }
+.artifact .name { font-size: 11px; }
+.artifact .bonus { font-size: 10px; color: var(--muted); }
+.artifact .cost { margin-top: auto; font-size: 13px; font-weight: 800; color: var(--muted); }
+.artifact.affordable { border-color: var(--hype); }
+.artifact.affordable .cost { color: var(--hype); }
+.artifact.owned { background: var(--bg); border-color: var(--trust); }
+.artifact.owned .art { filter: none; }
+.artifact.owned .bonus { color: var(--money); }
+
+/* ---------- 4. Меню (10%) ---------- */
+#tabs { flex: 0 0 10%; min-height: 54px; display: flex; border-top: 1px solid var(--line); background: var(--bg); padding-bottom: env(safe-area-inset-bottom); }
+#tabs button { position: relative; flex: 1; background: none; font-size: 20px; color: var(--muted); }
+#tabs span { display: block; font-size: 11px; font-weight: 700; }
+#tabs button.active { color: var(--accent); box-shadow: inset 0 3px var(--accent); }
+#contracts-dot { position: absolute; top: 7px; left: calc(50% + 12px); width: 10px; height: 10px; border-radius: 50%; background: var(--danger); box-shadow: 0 0 0 2px var(--bg); }
+
+/* ---------- Эффекты, тосты, модалка ---------- */
+#fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
+.float { position: absolute; white-space: nowrap; font-weight: 900; font-size: 22px; color: var(--money); text-shadow: 0 2px 4px #000; animation: float .8s ease-out forwards; }
+@keyframes float { from { transform: translate(-50%, -50%); opacity: 1; } to { transform: translate(-50%, -110px); opacity: 0; } }
+.spark { position: absolute; width: 34px; height: 34px; translate: -50% -50%; background: center / contain no-repeat; animation: spark .8s ease-out forwards; }
+@keyframes spark { to { transform: translate(var(--dx), var(--dy)) scale(.6); opacity: 0; } }
+#toast {
+  position: absolute; left: 12px; right: 12px; bottom: 11%; z-index: 20; pointer-events: none;
+  background: #000d; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px;
+  text-align: center; font-size: 14px; opacity: 0; transform: translateY(10px); transition: .25s;
+}
+#toast.show { opacity: 1; transform: none; }
+#modal { position: absolute; inset: 0; z-index: 10; background: rgba(5,6,8,.55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 18px; }
+.card { width: 100%; max-height: 100%; overflow-y: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 20px 16px; text-align: center; animation: card .25s ease-out; }
+@keyframes card { from { transform: translateY(30px) scale(.88); opacity: 0; } }
+#modal-emoji { font-size: 52px; }
+#modal-emoji img { width: 120px; height: 120px; object-fit: contain; object-position: bottom; border-radius: 20px; background: radial-gradient(circle, #3b4252, #22262f); }
+#modal-title { font-size: 18px; margin: 6px 0; }
+#modal-text { white-space: pre-line; font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+#modal-actions { display: flex; gap: 8px; }
+.btn { flex: 1; min-height: 56px; background: var(--line); border-radius: 14px; padding: 10px 8px; font-weight: 800; font-size: 14px; }
+.btn small { display: block; font-weight: 500; font-size: 11px; margin-top: 3px; }
+.btn:disabled { opacity: .4; }
+.btn.money { background: var(--money); color: #04240f; }
+.btn.trust { background: var(--trust); color: #052622; }
+.btn.accent { background: var(--accent); color: #2b1600; }
+.btn.danger { background: var(--danger); color: #fff; }
+
+/* ---------- Камбэк, тренды, лавка ---------- */
+.comeback { width: 100%; margin-top: 4px; padding: 12px; border-radius: 14px; border: 2px solid var(--accent); background: var(--bg); font-size: 13px; font-weight: 800; }
+.comeback:disabled { border-color: var(--line); color: var(--muted); font-weight: 600; font-size: 11px; }
+.shop-title { padding-top: 12px; }
+#trend-btn { position: absolute; z-index: 3; top: 34%; width: 72px; background: none; padding: 0; animation: trend .7s ease-in-out infinite alternate; }
+#trend-btn img { width: 100%; filter: drop-shadow(0 0 10px var(--accent)); }
+#trend-btn span { display: block; font-size: 11px; font-weight: 900; background: var(--accent); color: #2b1600; border-radius: 20px; }
+@keyframes trend { to { transform: scale(1.12); } }
+
+/* ---------- Движения блогера по позам ---------- */
+#tap-btn[data-pose="idle"] #hero, #tap-btn[data-pose="blink"] #hero { animation: sway 4s ease-in-out infinite; }
+#tap-btn[data-pose="film"] #hero { animation: lean .5s ease-out, flash .5s ease-out; }
+#tap-btn[data-pose="excited"] #hero { animation: jump .55s ease-in-out infinite; }
+#tap-btn[data-pose="rich"] #hero { animation: swagger .8s ease-in-out infinite; }
+#tap-btn[data-pose="sad"] #hero { animation: sigh 2.4s ease-in-out infinite; }
+#tap-btn[data-pose="sleep"] #hero { animation: breathe 3.4s ease-in-out infinite; }
+@keyframes sway { 25% { transform: rotate(1.2deg) scaleY(1.012); } 75% { transform: rotate(-1.2deg) scaleY(1.012); } }
+@keyframes lean { 40% { transform: scale(1.05) rotate(-2deg); } }
+@keyframes flash { 15% { filter: brightness(1.5) drop-shadow(0 0 14px #fff); } }
+@keyframes jump { 0%, 100% { transform: scale(1.04, .95); } 50% { transform: translateY(-9%) scale(.97, 1.03); } }
+@keyframes swagger { 25% { transform: rotate(4deg) translateY(-2%); } 75% { transform: rotate(-4deg) translateY(-2%); } }
+@keyframes sigh { 50% { transform: scaleY(.965) translateX(1%); } }
+#tap-btn[data-pose="dance"] #hero { animation: groove .6s ease-in-out infinite; }
+#tap-btn[data-pose="eat"] #hero { animation: chew .45s ease-in-out infinite; }
+#tap-btn[data-pose="yawn"] #hero { animation: stretch 1.6s ease-in-out; }
+#tap-btn[data-pose="facepalm"] #hero { animation: sigh 1.8s ease-in-out; }
+#tap-btn[data-pose="shock"] #hero { animation: shake .18s linear infinite; }
+@keyframes groove { 50% { transform: translateY(-3%) scale(1.01); } }
+@keyframes chew { 50% { transform: scaleY(.98); } }
+@keyframes stretch { 50% { transform: scale(.98, 1.05); } }
+@keyframes shake { 25% { transform: translateX(-2%); } 75% { transform: translateX(2%); } }
+
+/* ---------- Гардероб ---------- */
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.artifact.outfit .art { height: 96px; }
+.artifact.outfit.worn { border-color: var(--accent); }
+.artifact.outfit.worn .cost { color: var(--accent); }
+
+#goal { position: absolute; left: 8px; top: 30px; z-index: 2; overflow: hidden; background: #000a; border-radius: 8px; padding: 3px 9px 6px; font-size: 10px; color: var(--muted); }
+#goal i { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--money); }
+
+/* ---------- Кот ---------- */
+#cat-btn { transition: right .6s ease-in-out, bottom .6s ease-in-out; right: 6%; z-index: 1; }
+#cat-btn.left { right: 74%; bottom: 40px; }
+#cat { transform-origin: 50% 100%; }
+#cat-btn.left #cat { scale: -1 1; }
+#cat-btn[data-mood="sit"] #cat { animation: cat-sit 3s ease-in-out infinite; }
+#cat-btn[data-mood="sleep"] #cat { animation: breathe 3.4s ease-in-out infinite; }
+#cat-btn[data-mood="dance"] #cat { animation: cat-dance .6s ease-in-out infinite; }
+#cat-btn[data-mood="jump"] #cat { animation: cat-jump .65s ease-out; }
+@keyframes cat-sit { 50% { transform: scale(1.015, 1.03); } }
+@keyframes cat-dance { 25% { transform: rotate(7deg) translateY(-4%); } 75% { transform: rotate(-7deg) translateY(-4%); } }
+@keyframes cat-jump { 15% { transform: scale(1.12, .85); } 55% { transform: translateY(-45%) scale(.94, 1.08); } 85% { transform: scale(1.08, .9); } }
+#cat-buy { position: absolute; right: 8px; bottom: 6px; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 2px; background: none; padding: 0; }
+#cat-buy img { height: 64px; filter: grayscale(1) brightness(.6); }
+#cat-buy span { font-size: 10px; font-weight: 800; background: var(--money); color: #04240f; border-radius: 20px; padding: 3px 8px; }
+#cat-buy:disabled span { background: #14161ae6; color: var(--muted); }
