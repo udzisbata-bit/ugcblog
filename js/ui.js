@@ -175,6 +175,13 @@ Game.ui = (() => {
   function render() {
     const { money, total, trust } = state.data;
     const level = economy.trustLevel();
+    const { subs, energy, achievements } = state.data;
+    setText($('subs'), `👥 ${format(Math.floor(subs))}`);
+    setText($('energy-value'), `🔋 ${Math.floor(energy)}%${energy < config.energy.cost ? ' · без сил' : ''}`);
+    setText($('rest-btn'), Game.fans.isResting() ? '😴 Отдыхает…' : '🛋️ Отдых');
+    const list = config.achievements.map(a =>
+      `${achievements.includes(a.id) ? '🏅' : '🔒'} ${a.name}: ${format(a.subs)} подписчиков, +${a.hype} ✨`).join('\n');
+    setText($('achievement-list'), list);
 
     setText($('money'), `${format(money)} ₽`);
     setText($('income'), `+${format(economy.perSecond())} ₽/сек`);
@@ -189,7 +196,18 @@ Game.ui = (() => {
 
     setText($('title-badge'), utils.lastReached(config.titles, total).name);
     // Комната растёт вместе с заработком, а при отмене темнеет
-    utils.setArt($('room'), level.css === 'bad' ? 'room6' : utils.lastReached(config.stages, total).room);
+    // Своя картинка roomN_bad, если есть, иначе та же комната с фильтром грязи
+    const room = utils.lastReached(config.stages, total).room;
+    const bad = level.css === 'bad';
+    const art = bad && Game.art[`${room}_bad`];
+    utils.setArt($('room'), art ? `${room}_bad` : room);
+    $('scene').classList.toggle('dirty', bad && !art);
+    if (bad && !$('trash').firstChild) {
+      ['web', 'stain', 'bag', 'pizza', 'clothes', 'noodles', 'cans', 'paper', 'socks'].forEach(name => {
+        const item = utils.icon(`t_${name}`, '', `t-${name}`);
+        $('trash').append(item);
+      });
+    }
     // Ближайшая комната (с ней открываются наряд и кот)
     const goal = config.stages.find(s => s.from > total);
     $('goal').hidden = !goal;

@@ -6,7 +6,8 @@ Game.state = (() => {
     hype: 0, artifacts: [], contracts: [], contractsDone: 0,
     lastSeen: 0, pending: 0,
     reputation: 0, delayed: [], skins: [], skin: '',
-    outfits: [], outfit: '', adReadyAt: 0, cat: false
+    outfits: [], outfit: '', adReadyAt: 0, cat: false,
+    boosts: {}, subs: 0, energy: 100, achievements: []
   });
   const data = fresh();
   const num = (v, fallback) => (Number.isFinite(v) && v >= 0 ? v : fallback);
@@ -31,6 +32,13 @@ Game.state = (() => {
         .filter(id => Array.isArray(saved.outfits) && saved.outfits.includes(id));
       data.outfit = data.outfits.includes(saved.outfit) ? saved.outfit : '';
       data.cat = saved.cat === true;
+      data.subs = num(saved.subs, 0);
+      data.energy = utils.clamp(num(saved.energy, 100), 0, 100);
+      data.achievements = config.achievements.map(a => a.id)
+        .filter(id => Array.isArray(saved.achievements) && saved.achievements.includes(id));
+      Object.entries(saved.boosts || {}).forEach(([id, b]) => {
+        if (b && b.left > 0 && b.mult > 0) data.boosts[id] = { left: b.left, mult: b.mult };
+      });
       data.delayed = (Array.isArray(saved.delayed) ? saved.delayed : [])
         .filter(d => d && config.storyEvents[d.event] && d.after >= 0);
       config.upgrades.forEach(u => {
@@ -46,8 +54,8 @@ Game.state = (() => {
   function reset() { Object.assign(data, fresh()); save(); }
 
   function comeback(gain) {
-    const { hype, artifacts, contracts, contractsDone, reputation, skins, skin, outfits, outfit, cat, lastSeen } = data;
-    Object.assign(data, fresh(), { hype, artifacts, contracts, contractsDone, skins, skin, outfits, outfit, cat, lastSeen,
+    const { hype, artifacts, contracts, contractsDone, reputation, skins, skin, outfits, outfit, cat, lastSeen, subs, achievements } = data;
+    Object.assign(data, fresh(), { hype, artifacts, contracts, contractsDone, skins, skin, outfits, outfit, cat, lastSeen, subs, achievements,
       reputation: reputation + gain });
     save();
   }

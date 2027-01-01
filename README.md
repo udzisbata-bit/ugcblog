@@ -23,7 +23,8 @@ Idle-кликер на HTML + CSS + Vanilla JS, без библиотек.
 | Позы блогера и кот | `js/actor.js` |
 | Гардероб (список нарядов в `config.js`) | `js/wardrobe.js` |
 | Картинки | листы в `assets/src`, нарезка `tools/slice.py` |
-| Рекламный SDK | `js/ads.js` |
+| Реклама (VK, Яндекс Игры, имитация) | `js/ads.js` |
+| Подписчики, очивки, энергия | `js/fans.js`, цифры в `js/config.js` |
 
 ## Примеры
 

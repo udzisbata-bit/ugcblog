@@ -44,7 +44,10 @@ Game.contracts = (() => {
     const amount = reward(c);
     state.data.hype += amount;
     state.data.contractsDone++;
-    state.data.contracts.splice(index, 1, create(c.type));
+    // Сначала убираем закрытый контракт: иначе при доверии 100% не остаётся свободных типов,
+    // create падает, а готовый контракт даёт награду снова и снова
+    state.data.contracts.splice(index, 1);
+    state.data.contracts.splice(index, 0, create(c.type));
     return amount;
   }
 

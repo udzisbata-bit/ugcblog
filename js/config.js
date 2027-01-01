@@ -123,7 +123,7 @@ Object.assign(Game.config, {
 Object.assign(Game.config, {
   milestones: [25, 50, 100],   // на этих уровнях доход апгрейда удваивается
 
-  prestige: { base: 5000000, bonus: 0.1 },  // репутация = √(заработано / base), каждая даёт +10%
+  prestige: { base: 2000000, bonus: 0.1 },  // репутация = √(заработано / base), каждая даёт +10%
 
   trend: { delay: [90, 150], life: 20, seconds: 60, clicks: 50, hypeChance: 0.3 },
 
@@ -136,5 +136,18 @@ Object.assign(Game.config, {
     { id: 'gold', emoji: '🥇', name: 'Золотой подиум', desc: 'Под ногами блогера', price: 25, skin: true },
     { id: 'neon', emoji: '🌈', name: 'Неоновая подсветка', desc: 'Под ногами блогера', price: 50, skin: true },
     { id: 'shaurma', emoji: '🌯', name: 'Шаурма-эдишн', desc: 'Под ногами блогера', price: 100, skin: true }
+  ]
+});
+
+/* Подписчики, очивки, энергия */
+Object.assign(Game.config, {
+  // cost — за тап, regen — в секунду, restMult — ускорение на отдыхе, tired — доля дохода без сил
+  energy: { max: 100, cost: 0.5, regen: 2, restMult: 5, tired: 0.25 },
+  achievements: [
+    { id: 's100',  subs: 100,     name: 'Мама и её подруги',    hype: 5 },
+    { id: 's1k',   subs: 1000,    name: 'Весь подъезд',         hype: 10 },
+    { id: 's10k',  subs: 10000,   name: 'Узнают в шаурмичной',  hype: 20 },
+    { id: 's100k', subs: 100000,  name: 'Серебро из картона',   hype: 40 },
+    { id: 's1m',   subs: 1000000, name: 'Миллионник',           hype: 100 }
   ]
 });

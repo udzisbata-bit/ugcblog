@@ -184,3 +184,34 @@ button:disabled { cursor: default; }
 #cat-buy img { height: 64px; filter: grayscale(1) brightness(.6); }
 #cat-buy span { font-size: 10px; font-weight: 800; background: var(--money); color: #04240f; border-radius: 20px; padding: 3px 8px; }
 #cat-buy:disabled span { background: #14161ae6; color: var(--muted); }
+
+/* ---------- Подписчики и энергия ---------- */
+#fans { font-size: 11px; color: var(--muted); }
+#rest-btn { background: var(--line); border-radius: 9px; padding: 3px 10px; font-size: 11px; font-weight: 800; }
+#achievement-list { white-space: pre-line; font-size: 12px; line-height: 1.9; margin-bottom: 10px; }
+
+/* ---------- Отмена: та же комната, но мрачная и грязная ---------- */
+#grime { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .6s;
+  background:
+    radial-gradient(ellipse 18% 12% at 14% 82%, #2b2108d9, transparent 70%),
+    radial-gradient(ellipse 24% 9% at 72% 93%, #1f1a0ae6, transparent 70%),
+    radial-gradient(ellipse 12% 22% at 88% 30%, #23300fbf, transparent 70%),
+    radial-gradient(ellipse 20% 16% at 8% 14%, #18200ccc, transparent 70%),
+    radial-gradient(ellipse 9% 7% at 40% 88%, #000c, transparent 70%),
+    radial-gradient(ellipse at 50% 45%, transparent 35%, #000c 100%); }
+#scene.dirty #grime { opacity: 1; }
+#scene.dirty #room { filter: brightness(.6) saturate(.45) sepia(.25) contrast(1.15); }
+
+/* Мусор при отмене: проценты от сцены, блогер и кот остаются поверх */
+#trash { position: absolute; inset: 0; pointer-events: none; visibility: hidden; opacity: 0; transition: opacity .6s, visibility .6s; }
+#scene.dirty #trash { visibility: visible; opacity: 1; }
+#trash img { position: absolute; width: auto; filter: brightness(.8) saturate(.8) drop-shadow(0 3px 3px #000a); }
+#trash .t-web { right: 0; top: 11%; height: 24%; filter: opacity(.75); }
+#trash .t-stain { left: 18%; top: 26%; height: 22%; filter: brightness(.6) opacity(.65); }
+#trash .t-bag { right: 1%; bottom: 24%; height: 27%; }
+#trash .t-pizza { left: 1%; bottom: 27%; height: 17%; }
+#trash .t-clothes { left: 5%; bottom: 11%; height: 18%; }
+#trash .t-noodles { left: 27%; bottom: 7%; height: 13%; }
+#trash .t-cans { right: 22%; bottom: 7%; height: 13%; }
+#trash .t-paper { right: 2%; bottom: 3%; height: 11%; }
+#trash .t-socks { left: 55%; bottom: 1%; height: 10%; }

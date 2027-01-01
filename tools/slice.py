@@ -118,3 +118,25 @@ pathlib.Path('js/assets.js').write_text(
     'Game.art = {\n' + ''.join(f"  {n}: 'assets/img/{n}.webp',\n" for n in names) + '};\n',
     encoding='utf-8')
 print(len(names), 'картинок')
+
+
+def cut_green(img):
+    rgb = np.asarray(img.convert('RGB'), dtype=np.float32)
+    green = rgb[..., 1] - np.maximum(rgb[..., 0], rgb[..., 2])
+    alpha = np.clip(1 - (green - 20) / 170, 0, 1)
+    alpha[alpha < 0.08] = 0
+    rgb[..., 1] -= np.maximum(green, 0)   # снимаем зелёный ореол
+    return Image.fromarray(np.dstack([rgb, alpha * 255]).astype(np.uint8), 'RGBA')
+
+
+TRASH = ['clothes', 'pizza', 'bag', 'cans', 'noodles', 'paper', 'socks', 'stain', 'web']
+if (SRC / 'trash.jpg').exists():
+    for cell, name in zip(cells('trash', 3, 3), TRASH):
+        cut = cut_green(cell)
+        save(cut.crop(bbox(cut)), f't_{name}', 180)
+
+names = sorted(p.stem for p in OUT.glob('*.webp'))
+pathlib.Path('js/assets.js').write_text(
+    '/* Создаётся tools/slice.py. Своя картинка: положить в assets/img и добавить строку */\n'
+    'Game.art = {\n' + ''.join(f"  {n}: 'assets/img/{n}.webp',\n" for n in names) + '};\n',
+    encoding='utf-8')

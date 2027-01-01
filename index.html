@@ -28,12 +28,19 @@
           <div class="row"><span id="trust-value"></span><b id="multiplier"></b></div>
           <div class="bar"><div id="trust-fill"></div></div>
         </div>
+        <div class="row" id="fans">
+          <span id="subs"></span>
+          <span id="energy-value"></span>
+          <button id="rest-btn"></button>
+        </div>
       </div>
     </header>
 
     <!-- 2. Сцена: всегда на месте -->
     <section id="scene">
       <img id="room" alt="" draggable="false">
+      <div id="grime"></div>
+      <div id="trash"></div>
       <div id="title-badge"></div>
       <div id="goal"><span></span><i></i></div>
       <div id="boosts" hidden></div>
@@ -49,7 +56,9 @@
       <div id="view-studio" class="view"></div>
       <div id="view-contracts" class="view" hidden></div>
       <div id="view-artifacts" class="view" hidden>
-        <div class="group-title" id="artifact-title"></div>
+        <div class="group-title">Очивки за подписчиков</div>
+        <div id="achievement-list"></div>
+        <div class="group-title shop-title" id="artifact-title"></div>
         <div id="artifact-list"></div>
         <div class="group-title shop-title">Хайп-лавка</div>
         <div id="hype-list"></div>
@@ -91,6 +100,7 @@
   <script src="js/prestige.js"></script>
   <script src="js/hypeshop.js"></script>
   <script src="js/wardrobe.js"></script>
+  <script src="js/fans.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/actor.js"></script>
   <script src="js/events.js"></script>

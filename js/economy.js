@@ -1,7 +1,7 @@
 /* Все формулы баланса */
 Game.economy = (() => {
   const { config, state, artifacts } = Game;
-  const boosts = {};   // id → { left: секунды, mult }
+  // Бусты лежат в сохранении: перезагрузка страницы их не съедает
 
   const count = id => state.data.owned[id] || 0;
   const growth = u => config.groups.find(g => g.type === u.type).growth;
@@ -15,7 +15,7 @@ Game.economy = (() => {
     .reduce((sum, u) => sum + unitPower(u) * count(u.id), 0);
 
   const trustLevel = () => config.trustLevels.find(l => l.test(state.data.trust));
-  const boostMult = () => Object.values(boosts).reduce((m, b) => m * b.mult, 1);
+  const boostMult = () => Object.values(state.data.boosts).reduce((m, b) => m * b.mult, 1);
   const multiplier = () => trustLevel().mult * boostMult();
 
   // Базовое значение × бонусы артефактов
@@ -37,13 +37,14 @@ Game.economy = (() => {
   }
 
   // Повторный буст с тем же id продлевается, разные бусты перемножаются
-  function addBoost(id, seconds, mult) { boosts[id] = { left: seconds, mult }; }
-  const boostLeft = id => (boosts[id] ? boosts[id].left : 0);
-  const longestBoost = () => Math.max(0, ...Object.values(boosts).map(b => b.left));
-  function clearBoosts() { Object.keys(boosts).forEach(id => delete boosts[id]); }
+  function addBoost(id, seconds, mult) { state.data.boosts[id] = { left: seconds, mult }; }
+  const boostLeft = id => (state.data.boosts[id] ? state.data.boosts[id].left : 0);
+  const longestBoost = () => Math.max(0, ...Object.values(state.data.boosts).map(b => b.left));
+  function clearBoosts() { state.data.boosts = {}; }
 
   function tick(dt) {
     state.earn(perSecond() * dt);
+    const { boosts } = state.data;
     Object.keys(boosts).forEach(id => {
       boosts[id].left -= dt;
       if (boosts[id].left <= 0) delete boosts[id];

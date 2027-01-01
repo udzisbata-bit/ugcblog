@@ -1,10 +1,10 @@
 /* Запуск: связывает кнопки с логикой и крутит игровой цикл */
 (() => {
-  const { config, state, economy, artifacts, contracts, prestige, hypeshop, trends, offline, actor, wardrobe, ui, audio, events, ads, utils } = Game;
+  const { config, state, economy, artifacts, contracts, prestige, hypeshop, trends, fans, offline, actor, wardrobe, ui, audio, events, ads, utils } = Game;
   const { $ } = utils;
 
   function tap(x, y) {
-    const amount = economy.clickValue();
+    const amount = economy.clickValue() * fans.spend();
     state.earn(amount);
     contracts.track('tap');
     audio.play('click');
@@ -13,6 +13,7 @@
     ui.render();
   }
 
+  let claimedAt = 0;
   state.load();
   ui.buildShop(upgrade => {
     if (!economy.buy(upgrade)) return;
@@ -27,7 +28,7 @@
     if (!gain || ui.isModalOpen()) return;
     ui.modal({
       emoji: '🎭', art: 'e_comeback', title: 'Снять видео с извинениями?',
-      text: `Деньги, апгрейды и доверие начнутся заново.\nАртефакты, Хайп и скины останутся.\nНавсегда: +${Math.round(gain * config.prestige.bonus * 100)}% к доходу.`,
+      text: `Деньги, апгрейды и доверие начнутся заново.\nПодписчики, артефакты, Хайп и скины останутся.\nНавсегда: +${Math.round(gain * config.prestige.bonus * 100)}% к доходу.`,
       guardMs: config.modalGuardMs,
       buttons: [
         { label: 'Рано' },
@@ -55,8 +56,11 @@
   });
   ui.buildTabs();
   ui.buildContracts(index => {
+    // защита от двойных нажатий по «Забрать»
+    if (Date.now() - claimedAt < 500) return;
     const amount = contracts.claim(index);
     if (!amount) return;
+    claimedAt = Date.now();
     audio.play('buy');
     actor.react('rich', 1.5);
     ui.toast(`+${amount} ✨`);
@@ -95,6 +99,8 @@
     ui.render();
   }));
 
+  $('rest-btn').addEventListener('click', () => { fans.rest(); ui.render(); });
+
   $('sound-btn').addEventListener('click', () => { audio.toggle(); ui.render(); });
 
   $('reset-btn').addEventListener('click', () => {
@@ -120,7 +126,10 @@
   });
 
   let away = document.hidden;
-  if (!away) offline.collect();
+  if (!away) {
+    if (state.data.lastSeen) fans.recover((Date.now() - state.data.lastSeen) / 1000);
+    offline.collect();
+  }
   let last = performance.now();
   setInterval(() => {
     const now = performance.now();
@@ -134,6 +143,10 @@
       ui.toast('✅ Контракт выполнен — забери награду');
       state.save();
     }
+    fans.tick(dt).forEach(a => {
+      ui.toast(`🏅 ${a.name}: +${a.hype} ✨`);
+      state.save();
+    });
     events.tick(dt);
     trends.tick(dt);
     actor.tick(dt);
@@ -153,6 +166,7 @@
       away = true;
       state.save();
     } else {
+      fans.recover((Date.now() - state.data.lastSeen) / 1000);
       offline.collect();
       away = false;
       last = performance.now();

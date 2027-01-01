@@ -16,6 +16,7 @@ Game.actor = (() => {
   function tap() { frame ^= 1; react(frame ? 'film1' : 'film2', 0.5); }
 
   function current() {
+    if (Game.fans && Game.fans.isResting()) return 'sleep';
     if (left > 0) return pose;
     if (state.data.trust <= 30) return 'sad';
     if (idle > SLEEP_AFTER) return 'sleep';

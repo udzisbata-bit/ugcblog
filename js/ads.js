@@ -1,12 +1,56 @@
-/* Rewarded-реклама. Единственный файл, который надо менять для подключения SDK */
-Game.ads = {
-  showRewarded(onReward) {
-    /* ===== СЮДА ВСТАВИТЬ РЕКЛАМНЫЙ SDK =====
-       Пример для Яндекс Игр:
-       ysdk.adv.showRewardedVideo({ callbacks: { onRewarded: onReward } });
-       Затем удалить имитацию ниже.
-    ========================================== */
-    Game.ui.modal({ emoji: '📺', art: 'e_ad', title: 'Реклама…', text: 'Имитация ролика, награда через 3 секунды' });
-    setTimeout(() => { Game.ui.closeModal(); onReward(); }, 3000);
+/* Реклама за вознаграждение. Площадка определяется сама:
+   VK Mini Apps (в адресе есть vk_app_id), Яндекс Игры (подключён /sdk.js),
+   иначе имитация для разработки. Награда выдаётся только после показа. */
+Game.ads = (() => {
+  const isVK = /[?&]vk_app_id=/.test(location.search);
+  let vk = null;
+  let ysdk = null;
+  let busy = false;
+
+  function load(src, done) {
+    const script = document.createElement('script');
+    script.src = src;
+    script.onload = done;
+    document.head.append(script);
   }
-};
+
+  if (isVK) {
+    load('https://cdn.jsdelivr.net/npm/@vkontakte/vk-bridge@2.15.0/dist/browser.min.js', () => {
+      vk = window.vkBridge;
+      vk.send('VKWebAppInit').catch(() => {});
+    });
+  } else if (/yandex/.test(location.hostname)) {
+    load('/sdk.js', () => window.YaGames.init().then(sdk => { ysdk = sdk; }).catch(() => {}));
+  }
+
+  let onMiss;
+  const fail = () => { busy = false; Game.ui.toast('Реклама сейчас недоступна'); if (onMiss) onMiss(); };
+
+  function showRewarded(onReward, onFail) {
+    if (busy) return;
+    busy = true;
+    onMiss = onFail;
+    const done = () => { busy = false; onReward(); };
+
+    if (isVK) {
+      if (!vk) return fail();
+      vk.send('VKWebAppShowNativeAds', { ad_format: 'reward' })
+        .then(data => (data.result ? done() : fail()))
+        .catch(fail);
+    } else if (ysdk) {
+      let rewarded = false;
+      ysdk.adv.showRewardedVideo({ callbacks: {
+        onRewarded: () => { rewarded = true; },
+        onClose: () => { busy = false; if (rewarded) onReward(); else if (onMiss) onMiss(); },
+        onError: fail
+      } });
+    } else if (/yandex/.test(location.hostname)) {
+      fail();
+    } else {
+      Game.ui.modal({ emoji: '📺', art: 'e_ad', title: 'Реклама…', text: 'Имитация ролика, награда через 3 секунды' });
+      setTimeout(() => { Game.ui.closeModal(); done(); }, 3000);
+    }
+  }
+
+  return { showRewarded };
+})();

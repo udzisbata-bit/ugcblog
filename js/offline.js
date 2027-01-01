@@ -22,7 +22,7 @@ Game.offline = (() => {
       buttons: [
         { label: 'Забрать', css: 'money', onClick: () => claim(1) },
         { label: `Забрать x${adMult}`, css: 'accent', hint: '📺 реклама',
-          onClick: () => ads.showRewarded(() => claim(adMult)) }
+          onClick: () => ads.showRewarded(() => claim(adMult), show) }
       ]
     });
   }
