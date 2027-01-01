@@ -62,8 +62,12 @@
         <div id="hype-list"></div>
       </div>
       <div id="view-wardrobe" class="view" hidden></div>
+      <div id="view-cats" class="view" hidden>
+        <button id="feed-btn" class="comeback"></button>
+        <div id="cat-list"></div>
+      </div>
       <div id="view-achievements" class="view" hidden>
-        <div class="group-title">Очивки за подписчиков</div>
+        <div id="achievement-head"><b></b><div class="bar"><i class="fill"></i></div></div>
         <div id="achievement-list"></div>
       </div>
     </section>
@@ -74,11 +78,13 @@
       <button data-view="contracts">📋<span>Контракты</span><i id="contracts-dot" hidden></i></button>
       <button data-view="artifacts">🏆<span>Артефакты</span></button>
       <button data-view="wardrobe">👕<span>Гардероб</span></button>
+      <button data-view="cats">🐈<span>Питомцы</span></button>
       <button data-view="achievements">🏅<span>Очивки</span></button>
     </nav>
 
     <div id="fx"></div>
     <div id="toast" role="status"></div>
+    <div id="award" role="status" aria-live="polite"><span></span><div><small></small><b></b><em></em></div></div>
     <div id="modal" hidden>
       <div class="card">
         <div id="modal-emoji"></div>
@@ -104,6 +110,8 @@
   <script src="js/hypeshop.js"></script>
   <script src="js/wardrobe.js"></script>
   <script src="js/fans.js"></script>
+  <script src="js/cats.js"></script>
+  <script src="js/achievements.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/actor.js"></script>
   <script src="js/events.js"></script>

@@ -215,3 +215,42 @@ button:disabled { cursor: default; }
 #trash .t-cans { right: 22%; bottom: 7%; height: 13%; }
 #trash .t-paper { right: 2%; bottom: 3%; height: 11%; }
 #trash .t-socks { left: 55%; bottom: 1%; height: 10%; }
+
+/* ---------- Кошачьи трюки и вкладка котов ---------- */
+#tabs button { min-width: 0; }
+#tabs span { font-size: 9px; }
+#cat-list .icon { background: var(--line); }
+#cat-btn[data-mood="stretch"] #cat { animation: c-stretch 1.6s ease-in-out; transform-origin: 50% 100%; }
+#cat-btn[data-mood="wiggle"] #cat { animation: c-wiggle .4s ease-in-out 4; transform-origin: 50% 100%; }
+#cat-btn[data-mood="hop"] #cat { animation: c-hop .5s ease-in-out 3; }
+#cat-btn[data-mood="roll"] #cat { animation: c-roll 1.6s ease-in-out; transform-origin: 50% 60%; }
+#cat-btn[data-mood="eat"] #cat { animation: c-eat .5s ease-in-out infinite; transform-origin: 50% 100%; }
+#cat-btn[data-mood="eat"]::after { content: '🐟'; position: absolute; bottom: 0; left: -14px; font-size: 20px; }
+@keyframes c-stretch { 40% { scale: 1.25 .82; } 70% { scale: .92 1.1; } }
+@keyframes c-wiggle { 25% { rotate: -7deg; } 75% { rotate: 7deg; } }
+@keyframes c-hop { 50% { translate: 0 -28px; scale: .95 1.08; } }
+@keyframes c-roll { 50% { rotate: 180deg; translate: -30px 0; } 100% { rotate: 360deg; } }
+@keyframes c-eat { 50% { rotate: -8deg; scale: 1.04 .93; } }
+
+/* У рисованных питомцев поза уже в кадре: без кувырков */
+#cat-btn[data-sheet="yes"][data-mood="roll"] #cat, #cat-btn[data-sheet="yes"][data-mood="stretch"] #cat { animation: breathe 1.6s ease-in-out; }
+#cat-btn[data-sheet="yes"][data-mood="eat"]::after { content: none; }
+#cat-list .icon { object-fit: contain; }
+
+/* ---------- Очивки ---------- */
+#achievement-head { text-align: center; font-size: 14px; margin-bottom: 10px; }
+#achievement-head .fill { display: block; height: 100%; }
+#cat-btn[data-big="yes"] { height: 34%; }
+.award { display: flex; align-items: center; gap: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 8px 10px; margin-bottom: 6px; }
+.award .bar { margin-top: 5px; height: 5px; }
+.medal { flex-shrink: 0; width: 44px; height: 44px; display: grid; place-items: center; font-size: 22px; border-radius: 50%; background: var(--line); filter: grayscale(1); }
+.reward { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.award.done { border-color: var(--hype); background: linear-gradient(100deg, #3b3209, var(--bg) 70%); }
+.award.done .medal { filter: none; background: radial-gradient(circle at 35% 30%, #fff3b0, #b45309); box-shadow: 0 0 10px #facc1588; }
+.award.done .reward { color: var(--hype); }
+#award { position: absolute; left: 12px; right: 12px; top: calc(10px + env(safe-area-inset-top)); z-index: 9; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; border: 2px solid var(--hype); background: #1c1604f2; box-shadow: 0 8px 30px #000c, 0 0 24px #facc1566; pointer-events: none; opacity: 0; translate: 0 -140%; transition: translate .4s cubic-bezier(.2,1.4,.4,1), opacity .3s; }
+#award.show { opacity: 1; translate: 0 0; }
+#award span { font-size: 36px; }
+#award div { flex: 1; display: flex; flex-direction: column; }
+#award small { color: var(--hype); font-weight: 800; font-size: 11px; text-transform: uppercase; }
+#award em { font-style: normal; font-size: 12px; color: var(--muted); }

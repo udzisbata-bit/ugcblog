@@ -31,6 +31,94 @@ Game.ui = (() => {
     });
   }
 
+  const catCards = [];
+  function buildCats(onPick) {
+    config.catShop.forEach(cat => {
+      const row = el('div', 'upgrade');
+      const icon = utils.icon(cat.id ? `p_${cat.id}_${cat.sit}` : 'cat1', '🐈', 'icon');
+      const info = el('div', 'info');
+      info.append(el('div', 'name', cat.name));
+      const button = el('button', 'claim');
+      button.addEventListener('click', () => onPick(cat));
+      row.append(icon, info, button);
+      $('cat-list').append(row);
+      catCards.push({ cat, button });
+    });
+  }
+
+  function renderCats() {
+    const { cat: hasCat, hype, catSkin } = state.data;
+    catCards.forEach(({ cat, button }) => {
+      const owned = Game.cats.owns(cat.id);
+      setText(button, owned ? (catSkin === cat.id ? 'Дома' : 'Позвать') : cat.id ? `✨ ${cat.price}` : 'В комнате');
+      button.disabled = !hasCat || (owned ? catSkin === cat.id : hype < cat.price);
+    });
+    const { price, income } = config.catFood;
+    const left = Math.ceil(Game.cats.fedLeft());
+    setText($('feed-btn'), !hasCat ? '🐈 Сначала приютите серого кота в комнате'
+      : left ? `😺 Сыт ещё ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} · +${income * 100}% к доходу`
+      : `🐟 Покормить за ✨ ${price} · +${income * 100}% к доходу`);
+    $('feed-btn').disabled = !hasCat || left > 0 || hype < price;
+  }
+
+  const awardCards = [];
+  function buildAchievements() {
+    let title = '';
+    config.achievements.forEach(a => {
+      if (a.group !== title) { title = a.group; $('achievement-list').append(el('div', 'group-title', title)); }
+      const card = el('div', 'award');
+      const icon = el('span', 'medal');
+      const info = el('div', 'info');
+      const name = el('div', 'name');
+      const desc = el('div', 'desc');
+      const bar = el('div', 'bar');
+      const fill = el('div', 'fill');
+      const reward = el('b', 'reward', `+${a.hype} ✨`);
+      bar.append(fill);
+      info.append(name, desc, bar);
+      card.append(icon, info, reward);
+      $('achievement-list').append(card);
+      awardCards.push({ a, card, icon, name, desc, bar, fill });
+    });
+  }
+
+  function renderAchievements() {
+    if ($('view-achievements').hidden) return;
+    const d = state.data;
+    const total = config.achievements.length;
+    setText($('achievement-head').firstElementChild, `🏆 Открыто ${d.achievements.length} из ${total}`);
+    $('achievement-head').querySelector('.fill').style.width = `${100 * d.achievements.length / total}%`;
+    awardCards.forEach(({ a, card, icon, name, desc, bar, fill }) => {
+      const done = d.achievements.includes(a.id);
+      const secret = a.hidden && !done;
+      const value = Math.min(a.goal, Math.floor(a.value(d)));
+      card.classList.toggle('done', done);
+      setText(icon, secret ? '❓' : a.icon);
+      setText(name, secret ? 'Секретная очивка' : a.name);
+      setText(desc, secret ? 'Условие узнаешь, когда откроешь' : done ? a.desc : `${a.desc} · ${format(value)} / ${format(a.goal)}`);
+      bar.hidden = done || secret;
+      fill.style.width = `${100 * value / a.goal}%`;
+    });
+  }
+
+  // Плашка «очивка получена»: по очереди, игре не мешает
+  const awards = [];
+  let awardBusy = false;
+  function award(a) { awards.push(a); if (!awardBusy) nextAward(); }
+  function nextAward() {
+    const a = awards.shift();
+    awardBusy = !!a;
+    if (!a) return;
+    const box = $('award');
+    box.firstElementChild.textContent = a.icon;
+    box.querySelector('small').textContent = a.hidden ? 'Секретная очивка!' : 'Очивка получена!';
+    box.querySelector('b').textContent = a.name;
+    box.querySelector('em').textContent = `+${a.hype} ✨`;
+    box.classList.add('show');
+    audio.play('buy');
+    setTimeout(() => { box.classList.remove('show'); setTimeout(nextAward, 400); }, 2800);
+  }
+
   function buildTabs() {
     const tabs = [...$('tabs').children];
     tabs.forEach(tab => tab.addEventListener('click', () => {
@@ -175,13 +263,10 @@ Game.ui = (() => {
   function render() {
     const { money, total, trust } = state.data;
     const level = economy.trustLevel();
-    const { subs, energy, achievements } = state.data;
+    const { subs, energy } = state.data;
     setText($('subs'), `👥 ${format(Math.floor(subs))}`);
     setText($('energy-value'), `🔋 ${Math.floor(energy)}%${energy < config.energy.cost ? ' · без сил' : ''}`);
     setText($('rest-btn'), Game.fans.isResting() ? '😴 Отдыхает…' : '🛋️ Отдых');
-    const list = config.achievements.map(a =>
-      `${achievements.includes(a.id) ? '🏅' : '🔒'} ${a.name}: ${format(a.subs)} подписчиков, +${a.hype} ✨`).join('\n');
-    setText($('achievement-list'), list);
 
     setText($('money'), `${format(money)} ₽`);
     setText($('income'), `+${format(economy.perSecond())} ₽/сек`);
@@ -246,6 +331,8 @@ Game.ui = (() => {
     renderLayers();
     renderExtras();
     renderWardrobe();
+    renderCats();
+    renderAchievements();
   }
 
   // Частица, которая удаляет себя после анимации
@@ -339,5 +426,5 @@ Game.ui = (() => {
   function closeModal() { current = null; $('modal').hidden = true; showQueued(); }
   const isModalOpen = () => current !== null;
 
-  return { flyFrom, buildWardrobe, buildShop, buildPrestige, buildHypeShop, buildTabs, buildContracts, buildArtifacts, render, tapJuice, toast, modal, closeModal, isModalOpen };
+  return { flyFrom, award, buildAchievements, buildCats, buildWardrobe, buildShop, buildPrestige, buildHypeShop, buildTabs, buildContracts, buildArtifacts, render, tapJuice, toast, modal, closeModal, isModalOpen };
 })();

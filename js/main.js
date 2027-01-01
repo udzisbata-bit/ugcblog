@@ -55,6 +55,22 @@
     ui.render();
   });
   ui.buildTabs();
+  ui.buildAchievements();
+  ui.buildCats(cat => {
+    if (!Game.cats.pick(cat)) return;
+    audio.play('purr');
+    actor.mood('jump', 1);
+    state.save();
+    ui.render();
+  });
+  $('feed-btn').addEventListener('click', () => {
+    if (!Game.cats.feed()) return;
+    audio.play('purr');
+    actor.mood('eat', 3);
+    ui.toast('🐟 Питомец наелся');
+    state.save();
+    ui.render();
+  });
   ui.buildContracts(index => {
     // защита от двойных нажатий по «Забрать»
     if (Date.now() - claimedAt < 500) return;
@@ -91,6 +107,7 @@
   $('ad-btn').addEventListener('click', () => ads.showRewarded(() => {
     const { seconds, mult, cooldown } = config.adBoost;
     economy.addBoost('ad', seconds, mult);
+    Game.achievements.count('ad');
     state.data.adReadyAt = Date.now() + (seconds + cooldown) * 1000;
     state.save();
     audio.play('notify');
@@ -143,10 +160,8 @@
       ui.toast('✅ Контракт выполнен — забери награду');
       state.save();
     }
-    fans.tick(dt).forEach(a => {
-      ui.toast(`🏅 ${a.name}: +${a.hype} ✨`);
-      state.save();
-    });
+    fans.tick(dt);
+    Game.achievements.check().forEach(a => { ui.award(a); state.save(); });
     events.tick(dt);
     trends.tick(dt);
     actor.tick(dt);

@@ -21,7 +21,8 @@ Game.economy = (() => {
   // Базовое значение × бонусы артефактов
   const scaled = (value, type) => value * (1 + artifacts.bonus(type)) * (1 + artifacts.bonus('income'))
     * (1 + config.prestige.bonus * state.data.reputation)
-    * (state.data.cat ? 1 + config.cat.income : 1);
+    * (state.data.cat ? 1 + config.cat.income : 1)
+    * (1 + Game.cats.bonus());
   const clickValue = () => scaled(config.baseClick + power('click'), 'click') * multiplier();
   const passive = () => scaled(power('passive'), 'passive');
   const perSecond = () => passive() * multiplier();

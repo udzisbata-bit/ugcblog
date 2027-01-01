@@ -20,6 +20,7 @@ Game.contracts = (() => {
   }
 
   function track(type, amount = 1) {
+    state.data.stats[type] = (state.data.stats[type] || 0) + amount;
     state.data.contracts.filter(c => c.type === type).forEach(c => { c.progress += amount; });
   }
 

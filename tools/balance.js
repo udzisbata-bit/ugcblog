@@ -15,7 +15,7 @@ function run({ taps, trust, ad }, tune) {
   const box = { localStorage: { getItem: () => null, setItem() {} }, document: {} };
   box.window = box;
   vm.createContext(box);
-  ['config', 'content', 'utils', 'state', 'artifacts', 'economy'].forEach(name =>
+  ['config', 'content', 'utils', 'state', 'artifacts', 'cats', 'economy'].forEach(name =>
     vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', `${name}.js`), 'utf8'), box));
   const { config, state, economy } = box.Game;
   if (tune) tune(config);

@@ -19,16 +19,16 @@ Game.fans = (() => {
     if (resting && state.data.energy >= max) resting = false;
   }
 
-  function rest() { if (state.data.energy < config.energy.max) resting = !resting; }
+  function rest() {
+    if (state.data.energy >= config.energy.max) return;
+    resting = !resting;
+    if (resting) Game.achievements.count('rest');
+  }
 
-  // Пассивный приток растёт с доходом, но медленнее него. Возвращает новые очивки
+  // Пассивный приток растёт с доходом, но медленнее него
   function tick(dt) {
     state.data.subs += Math.sqrt(economy.perSecond()) * 0.1 * dt;
     recover(dt);
-    const fresh = config.achievements.filter(a =>
-      !state.data.achievements.includes(a.id) && state.data.subs >= a.subs);
-    fresh.forEach(a => { state.data.achievements.push(a.id); state.data.hype += a.hype; });
-    return fresh;
   }
 
   return { spend, rest, recover, tick, isResting: () => resting };

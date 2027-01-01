@@ -7,7 +7,7 @@ Game.state = (() => {
     lastSeen: 0, pending: 0,
     reputation: 0, delayed: [], skins: [], skin: '',
     outfits: [], outfit: '', adReadyAt: 0, cat: false,
-    boosts: {}, subs: 0, energy: 100, achievements: []
+    cats: [], catSkin: '', fedUntil: 0, stats: {}, boosts: {}, subs: 0, energy: 100, achievements: []
   });
   const data = fresh();
   const num = (v, fallback) => (Number.isFinite(v) && v >= 0 ? v : fallback);
@@ -33,6 +33,10 @@ Game.state = (() => {
       data.outfit = data.outfits.includes(saved.outfit) ? saved.outfit : '';
       data.cat = saved.cat === true;
       data.subs = num(saved.subs, 0);
+      Object.entries(saved.stats || {}).forEach(([k, v]) => { data.stats[k] = num(v, 0); });
+      data.cats = config.catShop.map(c => c.id).filter(id => id && Array.isArray(saved.cats) && saved.cats.includes(id));
+      data.catSkin = data.cats.includes(saved.catSkin) ? saved.catSkin : '';
+      data.fedUntil = num(saved.fedUntil, 0);
       data.energy = utils.clamp(num(saved.energy, 100), 0, 100);
       data.achievements = config.achievements.map(a => a.id)
         .filter(id => Array.isArray(saved.achievements) && saved.achievements.includes(id));
@@ -54,9 +58,10 @@ Game.state = (() => {
   function reset() { Object.assign(data, fresh()); save(); }
 
   function comeback(gain) {
-    const { hype, artifacts, contracts, contractsDone, reputation, skins, skin, outfits, outfit, cat, lastSeen, subs, achievements } = data;
-    Object.assign(data, fresh(), { hype, artifacts, contracts, contractsDone, skins, skin, outfits, outfit, cat, lastSeen, subs, achievements,
+    const { hype, artifacts, contracts, contractsDone, reputation, skins, skin, outfits, outfit, cat, lastSeen, subs, achievements, cats, catSkin, fedUntil, stats } = data;
+    Object.assign(data, fresh(), { hype, artifacts, contracts, contractsDone, skins, skin, outfits, outfit, cat, lastSeen, subs, achievements, cats, catSkin, fedUntil, stats,
       reputation: reputation + gain });
+    data.stats.comeback = (data.stats.comeback || 0) + 1;
     save();
   }
 
