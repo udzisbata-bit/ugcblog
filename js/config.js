@@ -24,7 +24,11 @@ Game.config = {
     { from: 2000,     emoji: '🔦', room: 'room2' },
     { from: 60000,    emoji: '🎙️', room: 'room3' },
     { from: 1500000,  emoji: '🖥️', room: 'room4' },
-    { from: 40000000, emoji: '🏢', room: 'room5' }
+    { from: 40000000, emoji: '🏢', room: 'room5' },
+    // положите assets/img/roomN.webp и roomN_bad.webp, добавьте в assets.js — tint перестанет действовать
+    { from: 150000000,  emoji: '🌆', room: 'room7', tint: 'hue-rotate(180deg) saturate(1.3)' },
+    { from: 600000000, emoji: '🛥️', room: 'room8', tint: 'sepia(.5) saturate(1.8) brightness(1.15)' },
+    { from: 2500000000, emoji: '🚀', room: 'room9', tint: 'hue-rotate(260deg) saturate(1.7)' }
   ],
   titles: [
     { from: 0,       name: 'Ноунейм с треснутым экраном' },
@@ -32,7 +36,9 @@ Game.config = {
     { from: 60000,     name: 'Микроинфлюенсер подъезда' },
     { from: 1500000,   name: 'Амбассадор шаурмичной' },
     { from: 40000000,  name: 'Медиамагнат на минималках' },
-    { from: 500000000, name: 'Анти-успешный успех' }
+    { from: 150000000, name: 'Лицо с билборда' },
+    { from: 600000000, name: 'Анти-успешный успех' },
+    { from: 2500000000, name: 'Легенда, которую отменяли' }
   ],
 
   // from — сколько заработать за забег, чтобы открыть навсегда.

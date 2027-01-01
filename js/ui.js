@@ -119,14 +119,22 @@ Game.ui = (() => {
     setTimeout(() => { box.classList.remove('show'); setTimeout(nextAward, 400); }, 2800);
   }
 
+  // Повторное нажатие на вкладку, стрелка или тап по сцене закрывают меню
   function buildTabs() {
     const tabs = [...$('tabs').children];
-    tabs.forEach(tab => tab.addEventListener('click', () => {
+    const show = chosen => {
       tabs.forEach(t => {
-        t.classList.toggle('active', t === tab);
-        $(`view-${t.dataset.view}`).hidden = t !== tab;
+        t.classList.toggle('active', t === chosen);
+        if (chosen) $(`view-${t.dataset.view}`).hidden = t !== chosen;
       });
+      $('content').classList.toggle('open', !!chosen);
+    };
+    tabs.forEach(tab => tab.addEventListener('click', () => {
+      show(tab.classList.contains('active') ? null : tab);
+      render();
     }));
+    $('close-btn').addEventListener('click', () => show(null));
+    $('scene').addEventListener('pointerdown', () => show(null));
   }
 
   function buildContracts(onClaim) {
@@ -282,17 +290,12 @@ Game.ui = (() => {
     setText($('title-badge'), utils.lastReached(config.titles, total).name);
     // Комната растёт вместе с заработком, а при отмене темнеет
     // Своя картинка roomN_bad, если есть, иначе та же комната с фильтром грязи
-    const room = utils.lastReached(config.stages, total).room;
+    const stage = utils.lastReached(config.stages, total);
     const bad = level.css === 'bad';
-    const art = bad && Game.art[`${room}_bad`];
-    utils.setArt($('room'), art ? `${room}_bad` : room);
-    $('scene').classList.toggle('dirty', bad && !art);
-    if (bad && !$('trash').firstChild) {
-      ['web', 'stain', 'bag', 'pizza', 'clothes', 'noodles', 'cans', 'paper', 'socks'].forEach(name => {
-        const item = utils.icon(`t_${name}`, '', `t-${name}`);
-        $('trash').append(item);
-      });
-    }
+    const own = !!Game.art[stage.room];
+    const base = own ? stage.room : 'room5';
+    utils.setArt($('room'), bad ? `${base}_bad` : base);
+    $('room').style.filter = own ? '' : stage.tint;
     // Ближайшая комната (с ней открываются наряд и кот)
     const goal = config.stages.find(s => s.from > total);
     $('goal').hidden = !goal;
