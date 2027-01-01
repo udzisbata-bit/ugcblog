@@ -58,8 +58,8 @@ Game.state = (() => {
   function reset() { Object.assign(data, fresh()); save(); }
 
   function comeback(gain) {
-    const { hype, artifacts, contracts, contractsDone, reputation, skins, skin, outfits, outfit, cat, lastSeen, subs, achievements, cats, catSkin, fedUntil, stats } = data;
-    Object.assign(data, fresh(), { hype, artifacts, contracts, contractsDone, skins, skin, outfits, outfit, cat, lastSeen, subs, achievements, cats, catSkin, fedUntil, stats,
+    const { hype, artifacts, contracts, contractsDone, reputation, skins, skin, outfits, outfit, cat, lastSeen, subs, achievements, cats, catSkin, fedUntil, stats, adReadyAt } = data;
+    Object.assign(data, fresh(), { hype, artifacts, contracts, contractsDone, skins, skin, outfits, outfit, cat, lastSeen, subs, achievements, cats, catSkin, fedUntil, stats, adReadyAt,
       reputation: reputation + gain });
     data.stats.comeback = (data.stats.comeback || 0) + 1;
     save();

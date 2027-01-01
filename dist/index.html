@@ -411,7 +411,7 @@ Game.config = {
     { id: 'fake',      type: 'passive', emoji: '🥸', name: 'Вброс в комменты с фейка',     base: 1500,   power: 5, ranks: ['Ферма из трёх фейков', 'Фейки спорят между собой', 'Фейки создали профсоюз'] },
     { id: 'socks',     type: 'passive', emoji: '🧦', name: 'Бартер за пачку носков',       base: 25000,  power: 20, ranks: ['Бартер за две пачки носков', 'Амбассадор трусов', 'Лицо бренда стелек'] },
     { id: 'tg',        type: 'passive', emoji: '🐸', name: 'Свой ТГ-канал с мемами',       base: 400000,  power: 85, ranks: ['ТГ-канал с реакциями 🔥', 'Сетка каналов с котами', 'Мемы цитируют по телевизору'] },
-    { id: 'course',    type: 'passive', emoji: '🎓', name: 'Курс «Как не быть инфоцыганом»', base: 8000000, power: 400, ranks: ['Курс VIP-тариф', 'Марафон «Дыши деньгами»', 'Свой институт неинфоцыганства'] }
+    { id: 'course',    type: 'passive', emoji: '🎓', name: 'Курс «Как не быть инфоцыганом»', base: 3000000, power: 400, ranks: ['Курс VIP-тариф', 'Марафон «Дыши деньгами»', 'Свой институт неинфоцыганства'] }
   ],
 
   eventDelay: [30, 45],     // секунды
@@ -475,7 +475,7 @@ Object.assign(Game.config, {
 Object.assign(Game.config, {
   milestones: [25, 50, 100],   // на этих уровнях доход апгрейда удваивается
 
-  prestige: { base: 2000000, bonus: 0.1 },  // репутация = √(заработано / base), каждая даёт +10%
+  prestige: { base: 2000000, bonus: 0.1 },  // репутация №N требует base × N² за забег, каждая даёт +10%
 
   trend: { delay: [90, 150], life: 20, seconds: 60, clicks: 50, hypeChance: 0.3 },
 
@@ -976,8 +976,8 @@ Game.state = (() => {
   function reset() { Object.assign(data, fresh()); save(); }
 
   function comeback(gain) {
-    const { hype, artifacts, contracts, contractsDone, reputation, skins, skin, outfits, outfit, cat, lastSeen, subs, achievements, cats, catSkin, fedUntil, stats } = data;
-    Object.assign(data, fresh(), { hype, artifacts, contracts, contractsDone, skins, skin, outfits, outfit, cat, lastSeen, subs, achievements, cats, catSkin, fedUntil, stats,
+    const { hype, artifacts, contracts, contractsDone, reputation, skins, skin, outfits, outfit, cat, lastSeen, subs, achievements, cats, catSkin, fedUntil, stats, adReadyAt } = data;
+    Object.assign(data, fresh(), { hype, artifacts, contracts, contractsDone, skins, skin, outfits, outfit, cat, lastSeen, subs, achievements, cats, catSkin, fedUntil, stats, adReadyAt,
       reputation: reputation + gain });
     data.stats.comeback = (data.stats.comeback || 0) + 1;
     save();
@@ -1258,9 +1258,11 @@ Game.contracts = (() => {
 /* «Отмена и камбэк»: сброс забега ради постоянной репутации */
 Game.prestige = (() => {
   const { config, state } = Game;
-  const gain = () => Math.floor(Math.sqrt(state.data.total / config.prestige.base));
+  // сколько заработать за забег, чтобы получить следующую единицу репутации
+  const next = () => config.prestige.base * (state.data.reputation + 1) ** 2;
+  const gain = () => Math.max(0, Math.floor(Math.sqrt(state.data.total / config.prestige.base)) - state.data.reputation);
   function apply() { if (gain()) state.comeback(gain()); }
-  return { gain, apply };
+  return { gain, next, apply };
 })();
 </script>
   <script>
@@ -1659,7 +1661,7 @@ Game.ui = (() => {
     comeback.disabled = !gain;
     setText(comeback, gain
       ? `🎭 Отмена и камбэк: +${gain} репутации`
-      : `🎭 Камбэк откроется после ${format(config.prestige.base)} ₽ · репутация ${reputation} (+${percent}%)`);
+      : `🎭 Камбэк откроется после ${format(prestige.next())} ₽ · репутация ${reputation} (+${percent}%)`);
     shopRows.forEach(({ item, button }) => {
       const owned = item.skin && skins.includes(item.id);
       setText(button, owned ? (skin === item.id ? 'Снять' : 'Надеть') : `✨ ${item.price}`);
@@ -2120,7 +2122,13 @@ Game.ads = (() => {
       vk.send('VKWebAppInit').catch(() => {});
     });
   } else if (/yandex/.test(location.hostname)) {
-    load('/sdk.js', () => window.YaGames.init().then(sdk => { ysdk = sdk; }).catch(() => {}));
+    load('/sdk.js', () => window.YaGames.init().then(sdk => {
+      ysdk = sdk;
+      // Сообщаем Яндексу, что игра загрузилась (требование модерации)
+      const ready = () => sdk.features.LoadingAPI?.ready();
+      if (document.readyState === 'complete') ready();
+      else window.addEventListener('load', ready, { once: true });
+    }).catch(() => {}));
   }
 
   let onMiss;

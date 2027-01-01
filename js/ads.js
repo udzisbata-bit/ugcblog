@@ -20,7 +20,13 @@ Game.ads = (() => {
       vk.send('VKWebAppInit').catch(() => {});
     });
   } else if (/yandex/.test(location.hostname)) {
-    load('/sdk.js', () => window.YaGames.init().then(sdk => { ysdk = sdk; }).catch(() => {}));
+    load('/sdk.js', () => window.YaGames.init().then(sdk => {
+      ysdk = sdk;
+      // Сообщаем Яндексу, что игра загрузилась (требование модерации)
+      const ready = () => sdk.features.LoadingAPI?.ready();
+      if (document.readyState === 'complete') ready();
+      else window.addEventListener('load', ready, { once: true });
+    }).catch(() => {}));
   }
 
   let onMiss;

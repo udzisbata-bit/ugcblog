@@ -231,7 +231,7 @@ Game.ui = (() => {
     comeback.disabled = !gain;
     setText(comeback, gain
       ? `🎭 Отмена и камбэк: +${gain} репутации`
-      : `🎭 Камбэк откроется после ${format(config.prestige.base)} ₽ · репутация ${reputation} (+${percent}%)`);
+      : `🎭 Камбэк откроется после ${format(prestige.next())} ₽ · репутация ${reputation} (+${percent}%)`);
     shopRows.forEach(({ item, button }) => {
       const owned = item.skin && skins.includes(item.id);
       setText(button, owned ? (skin === item.id ? 'Снять' : 'Надеть') : `✨ ${item.price}`);
