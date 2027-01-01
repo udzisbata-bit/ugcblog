@@ -4,9 +4,9 @@ import pathlib, re
 root = pathlib.Path(__file__).parent
 html = (root / 'index.html').read_text(encoding='utf-8')
 read = lambda p: (root / p).read_text(encoding='utf-8')
-html = re.sub(r'<link rel="stylesheet" href="([^"]+)">',
+html = re.sub(r'<link rel="stylesheet" href="([^"?]+)(?:\?[^"]*)?">',
               lambda m: '<style>\n' + read(m[1]) + '</style>', html)
-html = re.sub(r'<script src="([^"]+)"></script>',
+html = re.sub(r'<script src="([^"?]+)(?:\?[^"]*)?"></script>',
               lambda m: '<script>\n' + read(m[1]) + '</script>', html)
 # картинки внутрь файла
 import base64
